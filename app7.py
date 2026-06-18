@@ -1,10 +1,10 @@
 import streamlit as st
 import time
 
-# إعداد واجهة النظام
+# Configure the system interface
 st.set_page_config(page_title="Distributed Replication Engine", layout="wide")
 
-# تهيئة السيرفرات في الذاكرة (Session State)
+# Initialize cluster state
 if 'cluster' not in st.session_state:
     st.session_state.cluster = {
         "Node-A": {"data": "INITIAL_STATE", "sync": True},
@@ -13,37 +13,39 @@ if 'cluster' not in st.session_state:
     }
 
 st.title("🌐 Distributed Data Replication Engine")
-st.markdown("محاكاة احترافية لعملية Data Replication لضمان تطابق البيانات (Consistency) عبر العناقيد.")
+st.markdown("""
+Professional simulation of Data Replication to ensure data consistency across a distributed cluster.
+""")
 
-# واجهة التحكم الجانبية
+# Sidebar control panel
 st.sidebar.header("⚙️ Data Orchestrator")
-input_val = st.sidebar.text_input("إدخال بيانات (Transaction):")
+input_val = st.sidebar.text_input("Enter Transaction Data:")
 
-if st.sidebar.button("نشر وتزامن البيانات (Replicate)"):
-    with st.spinner('جاري مزامنة البيانات عبر جميع العقد...'):
-        # محاكاة زمن التأخير في الشبكة
+if st.sidebar.button("Replicate Data"):
+    with st.spinner('Synchronizing data across all nodes...'):
+        # Simulating network latency
         time.sleep(1) 
         for node in st.session_state.cluster:
             st.session_state.cluster[node]["data"] = input_val
             st.session_state.cluster[node]["sync"] = True
-    st.sidebar.success("تم التزامن بنجاح عبر جميع العقد!")
+    st.sidebar.success("Data successfully synchronized across all nodes!")
 
-# لوحة المراقبة المركزية
-st.subheader("لوحة مراقبة العقد (Cluster Nodes Monitor)")
+# Central monitoring dashboard
+st.subheader("Cluster Nodes Monitor")
 cols = st.columns(3)
 for i, (name, info) in enumerate(st.session_state.cluster.items()):
     with cols[i]:
         color = "green" if info["sync"] else "red"
         st.metric(label=f"📡 {name}", value=info["data"])
-        st.write(f"الحالة: :{color}[{ 'Synced' if info['sync'] else 'Out of Sync'}]")
+        st.write(f"Status: :{color}[{ 'Synced' if info['sync'] else 'Out of Sync'}]")
 
 st.markdown("---")
 
-# توضيح مفاهيمي للمعيد
-st.write("### 🧠 التحليل التقني المطبق:")
+# Technical explanation for the instructor
+st.write("### 🧠 Technical Analysis:")
 st.info("""
-هذا النظام يطبق Synchronous Data Replication. 
-- التزامن (Synchronization): يتم تحديث جميع الـ Replicas لضمان عدم وجود تضارب.
-- التوافر (Availability): البيانات متاحة في العقد المتعددة.
-- الاتساق (Consistency): ضمان أن جميع العقد تملك نفس النسخة.
+This system implements Synchronous Data Replication.
+- Synchronization: All replicas are updated simultaneously to prevent data conflicts.
+- Availability: Data remains accessible even if individual nodes face issues.
+- Consistency: Ensures that all nodes hold an identical copy of the dataset, providing strong consistency.
 """)
