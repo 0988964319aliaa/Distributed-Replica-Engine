@@ -1,51 +1,63 @@
 import streamlit as st
+import pandas as pd
 import time
 
-# Configure the system interface
-st.set_page_config(page_title="Distributed Replication Engine", layout="wide")
+# Page configuration for a professional dashboard look
+st.set_page_config(page_title="Distributed Operations Center", layout="wide")
 
 # Initialize cluster state
-if 'cluster' not in st.session_state:
-    st.session_state.cluster = {
-        "Node-A": {"data": "INITIAL_STATE", "sync": True},
-        "Node-B": {"data": "INITIAL_STATE", "sync": True},
-        "Node-C": {"data": "INITIAL_STATE", "sync": True}
+if 'nodes' not in st.session_state:
+    st.session_state.nodes = {
+        "Node-1": {"status": "Alive", "pulse": 100},
+        "Node-2": {"status": "Alive", "pulse": 80},
+        "Node-3": {"status": "Dead", "pulse": 0}
     }
+    st.session_state.logs = ["System Online - Monitoring started..."]
 
-st.title("🌐 Distributed Data Replication Engine")
-st.markdown("""
-Professional simulation of Data Replication to ensure data consistency across a distributed cluster.
-""")
+# Dashboard Title
+st.title("💓 Distributed System Operations Center (DSOC)")
 
-# Sidebar control panel
-st.sidebar.header("⚙️ Data Orchestrator")
-input_val = st.sidebar.text_input("Enter Transaction Data:")
+# 1. KPI Dashboard
+alive_count = len([n for n in st.session_state.nodes if st.session_state.nodes[n]["status"] == "Alive"])
+kpi1, kpi2 = st.columns(2)
+kpi1.metric("Active Nodes", alive_count)
+kpi2.metric("Cluster Health", f"{(alive_count/3)*100:.0f}%")
 
-if st.sidebar.button("Replicate Data"):
-    with st.spinner('Synchronizing data across all nodes...'):
-        # Simulating network latency
-        time.sleep(1) 
-        for node in st.session_state.cluster:
-            st.session_state.cluster[node]["data"] = input_val
-            st.session_state.cluster[node]["sync"] = True
-    st.sidebar.success("Data successfully synchronized across all nodes!")
+# 2. Automated Heartbeat Decay Logic
+for node in st.session_state.nodes:
+    if st.session_state.nodes[node]["status"] == "Alive":
+        st.session_state.nodes[node]["pulse"] -= 10
+        if st.session_state.nodes[node]["pulse"] <= 0:
+            st.session_state.nodes[node]["status"] = "Dead"
+            st.session_state.nodes[node]["pulse"] = 0
+            st.session_state.logs.append(f"CRITICAL: {node} connection timed out!")
 
-# Central monitoring dashboard
-st.subheader("Cluster Nodes Monitor")
+# 3. Interactive Node Controls
 cols = st.columns(3)
-for i, (name, info) in enumerate(st.session_state.cluster.items()):
+for i, (name, info) in enumerate(st.session_state.nodes.items()):
     with cols[i]:
-        color = "green" if info["sync"] else "red"
-        st.metric(label=f"📡 {name}", value=info["data"])
-        st.write(f"Status: :{color}[{ 'Synced' if info['sync'] else 'Out of Sync'}]")
+        # Dynamic Heart Icon: 💓 for Alive, 💔 for Dead
+        status_icon = "💓" if info["status"] == "Alive" else "💔"
+        st.subheader(f"{status_icon} {name}")
+        st.progress(info["pulse"] / 100)
+        st.write(f"Pulse Level: {info['pulse']}")
+        if st.button(f"Recover {name}", key=name):
+            st.session_state.nodes[name] = {"status": "Alive", "pulse": 100}
+            st.session_state.logs.append(f"SUCCESS: {name} recovered by Admin.")
+            st.rerun()
 
-st.markdown("---")
+# 4. Logs and Visualizations
+c1, c2 = st.columns([1, 1])
+with c1:
+    st.write("### 📜 Live System Logs")
+    for log in reversed(st.session_state.logs[-5:]):
+        st.text(f"▷ {log}")
 
-# Technical explanation for the instructor
-st.write("### 🧠 Technical Analysis:")
-st.info("""
-This system implements Synchronous Data Replication.
-- Synchronization: All replicas are updated simultaneously to prevent data conflicts.
-- Availability: Data remains accessible even if individual nodes face issues.
-- Consistency: Ensures that all nodes hold an identical copy of the dataset, providing strong consistency.
-""")
+with c2:
+    st.write("### 📊 Cluster Pulse History")
+    chart_data = pd.DataFrame({n: [st.session_state.nodes[n]["pulse"]] for n in st.session_state.nodes})
+    st.bar_chart(chart_data)
+
+# Auto-refresh for "Live" monitoring effect
+time.sleep(1)
+st.rerun()
